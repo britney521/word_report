@@ -1,0 +1,41 @@
+# --- macOS 系统文件 ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+node_modules
+# --- Python 编译与环境 ---
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# --- 爬虫/数据分析相关 (防止上传大文件或临时抓取数据) ---
+*.log
+*.csv
+*.xlxs
+*.xls
+*.json
+*.xml
+# 如果你的抓取结果存在 data 文件夹下，建议忽略
+data/
+# 数据库文件
+*.db
+
+
+# --- 编辑器配置 ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- 其他 ---
+.python-version

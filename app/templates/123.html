@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>可复制弹窗</title>
+    <style>
+        /* 弹窗遮罩层 */
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* 显示时的状态 */
+        .alert-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 弹窗容器 */
+        .alert-box {
+            background: white;
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .alert-overlay.show .alert-box {
+            transform: translateY(0);
+        }
+
+        /* 弹窗标题 */
+        .alert-title {
+            background: #4a6baf;
+            color: white;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* 弹窗内容 */
+        .alert-content {
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-bottom: 1px solid #eee;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            user-select: text;
+        }
+
+        /* 按钮容器 */
+        .alert-buttons {
+            display: flex;
+            justify-content: flex-end;
+            padding: 15px;
+        }
+
+        /* 按钮样式 */
+        .alert-button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: background 0.2s;
+        }
+
+        /* 复制按钮 */
+        .copy-button {
+            background: #4a6baf;
+            color: white;
+        }
+
+        .copy-button:hover {
+            background: #3a5a9f;
+        }
+
+        /* 确认按钮 */
+        .confirm-button {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .confirm-button:hover {
+            background: #e0e0e0;
+        }
+
+        /* 复制成功提示 */
+        .copy-success {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            z-index: 1001;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .copy-success.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 示例按钮 -->
+    <button onclick="showAlert('系统提示', '这是一条重要的系统消息，您可以复制此内容。\n\n错误详情：\n时间: 2023-05-15 14:30\n代码: ERR_405\n描述: 数据库连接超时，请检查网络连接或联系管理员。')">
+        显示可复制弹窗
+    </button>
+
+    <!-- 弹窗结构 -->
+    <div class="alert-overlay" id="alertOverlay">
+        <div class="alert-box">
+            <div class="alert-title" id="alertTitle">标题</div>
+            <div class="alert-content" id="alertContent">内容</div>
+            <div class="alert-buttons">
+                <button class="alert-button copy-button" id="copyButton">复制</button>
+                <button class="alert-button confirm-button" id="confirmButton">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 复制成功提示 -->
+    <div class="copy-success" id="copySuccess">已复制到剪贴板</div>
+
+    <script>
+        // 显示弹窗
+        function showAlert(title, content) {
+            const overlay = document.getElementById('alertOverlay');
+            const alertTitle = document.getElementById('alertTitle');
+            const alertContent = document.getElementById('alertContent');
+
+            alertTitle.textContent = title;
+            alertContent.textContent = content;
+
+            overlay.classList.add('show');
+
+            // 自动选中文本以便复制
+            const range = document.createRange();
+            range.selectNode(alertContent);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+        }
+
+        // 关闭弹窗
+        document.getElementById('confirmButton').addEventListener('click', function() {
+            document.getElementById('alertOverlay').classList.remove('show');
+            window.getSelection().removeAllRanges();
+        });
+
+        // 复制功能
+        document.getElementById('copyButton').addEventListener('click', function() {
+            const content = document.getElementById('alertContent').textContent;
+            navigator.clipboard.writeText(content).then(function() {
+                // 显示复制成功提示
+                const success = document.getElementById('copySuccess');
+                success.classList.add('show');
+
+                // 2秒后自动隐藏
+                setTimeout(function() {
+                    success.classList.remove('show');
+                }, 2000);
+            }).catch(function(err) {
+                console.error('复制失败: ', err);
+                alert('复制失败，请手动选择文本后复制');
+            });
+        });
+
+        // 点击遮罩层也可以关闭弹窗
+        document.getElementById('alertOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+                window.getSelection().removeAllRanges();
+            }
+        });
+    </script>
+</body>
+</html>

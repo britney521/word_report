@@ -1,0 +1,657 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/iconfont.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        /* 样式优化 */
+        .report-category-tab .nav-link {
+            font-size: 16px;
+            padding: 10px 20px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .report-category-tab .nav-link.active {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+            background-color: transparent;
+        }
+
+        .template-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            height: 100%; /* 让卡片高度一致 */
+        }
+
+        .template-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .template-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .list-group-item {
+            border: none;
+            padding: 0.5rem 0;
+            background: transparent;
+        }
+
+        /* ... 原有样式 ... */
+
+        /* 新增：下载链接样式优化 */
+        .download-link {
+            font-weight: 500; /* 字体稍微加粗 */
+            transition: all 0.2s ease;
+        }
+
+        /* 鼠标悬停时：加下划线，颜色微调 */
+        .download-link:hover {
+            text-decoration: underline !important;
+            opacity: 0.8;
+            cursor: pointer; /* 确保鼠标变成手型 */
+        }
+
+        /* 图标与文字间距 */
+        .download-link i {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <h1 style="text-align: center" class="mb-4">可靠性报告自动撰写系统</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-12 text-center">
+            <h4>欢迎, <span class="text-primary">{{ user.username }}</span>!</h4>
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm mt-2">退出登录</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <ul class="nav nav-tabs report-category-tab justify-content-center" id="reportCategoryTab" role="tablist">
+                {% for cat_value, cat_data in category_templates.items %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link {% if forloop.first %}active{% endif %}"
+                                id="{{ cat_value }}-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#{{ cat_value }}-content"
+                                data-cat-value="{{ cat_value }}"
+                                type="button"
+                                role="tab"
+                                aria-controls="{{ cat_value }}-content"
+                                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                            {{ cat_data.name }}
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="tab-content" id="reportCategoryContent">
+                {% for cat_value, cat_data in category_templates.items %}
+                    <div class="tab-pane fade {% if forloop.first %}show active{% endif %}"
+                         id="{{ cat_value }}-content"
+                         role="tabpanel"
+                         aria-labelledby="{{ cat_value }}-tab">
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="template-card">
+                                    <h4 class="text-success border-bottom pb-2">
+                                        <i class="iconfont icon-xiazaiEXCEL"></i> Excel 模板（点击下载）
+                                    </h4>
+                                    <ul class="list-group list-group-flush">
+                                        {% for template in cat_data.excel_templates %}
+                                            <li class="list-group-item">
+                                                <a href="{% url 'download_template' template.id %}"
+                                                   class="text-decoration-none text-primary download-link"
+                                                   title="点击下载: {{ template.description|default:template.name }}">
+                                                    <i class="fas fa-download small"></i> {{ template.name }}
+                                                </a>
+                                            </li>
+                                        {% empty %}
+                                            <li class="list-group-item text-muted small">暂无 Excel 模板</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="template-card">
+                                    <h4 class="text-primary border-bottom pb-2">
+                                        <i class="iconfont icon-xiazaiword"></i> Word 模板（点击下载）
+                                    </h4>
+                                    <ul class="list-group list-group-flush">
+                                        {% for template in cat_data.word_templates %}
+                                            <li class="list-group-item">
+                                                <a href="{% url 'download_template' template.id %}"
+                                                   class="text-decoration-none text-primary download-link"
+                                                   title="点击下载: {{ template.description|default:template.name }}">
+                                                    <i class="fas fa-download small"></i> {{ template.name }}
+                                                </a>
+                                            </li>
+                                        {% empty %}
+                                            <li class="list-group-item text-muted small">暂无 Word 模板</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="template-card">
+                                    <h4 class="text-info border-bottom pb-2">
+                                        <i class="iconfont icon-wendang"></i> 说明文档（点击下载）
+                                    </h4>
+                                    <ul class="list-group list-group-flush">
+                                        {% for template in cat_data.shuming_templates %}
+                                            <li class="list-group-item">
+                                                <a href="{% url 'download_template' template.id %}"
+                                                   class="text-decoration-none text-primary download-link"
+                                                   title="点击下载说明文档">
+                                                    <i class="fas fa-book small"></i> {{ template.name }}
+                                                </a>
+                                            </li>
+                                        {% empty %}
+                                            <li class="list-group-item text-muted small">暂无说明文档</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div> {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <h3>上传数据与生成报告</h3>
+
+            <div class="form-group my-3 d-inline-block p-3 bg-light rounded">
+                <label for="report_category" class="form-label fw-bold me-2">当前操作的报告类型：</label>
+                <select class="form-select d-inline-block w-auto" id="report_category" name="report_category" required>
+                    {% for cat_value, cat_data in category_templates.items %}
+                        <option value="{{ cat_value }}" {% if forloop.first %}selected{% endif %}>
+                            {{ cat_data.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12 text-center">
+            <button type="button" class="btn btn-primary btn-lg mx-2" data-bs-toggle="modal"
+                    data-bs-target="#uploadExcelModal"
+                    id="upload-excel-btn">
+                <i class="iconfont icon-yunshangchuan"></i> 上传 EXCEL
+            </button>
+
+            <button type="button" class="btn btn-primary btn-lg mx-2" data-bs-toggle="modal"
+                    data-bs-target="#uploadWordModal"
+                    id="upload-word-btn" {% if not uploaded_excel_file %}disabled{% endif %}>
+                <i class="iconfont icon-yunshangchuan"></i> 上传 WORD
+            </button>
+
+            <button type="button" class="btn btn-success btn-lg mx-2" id="generate-report-btn">
+                <i class="iconfont icon-daochubaogao"></i> 导出报告
+            </button>
+
+            <button type="button" class="btn btn-warning btn-lg mx-2" data-bs-toggle="modal"
+                    data-bs-target="#correctUploadModal">
+                <i class="iconfont icon-xiugai"></i> 更正上传
+            </button>
+        </div>
+    </div>
+
+    <div class="row mt-4 justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">当前状态</div>
+                <div class="card-body">
+                    <p><strong>已选类型：</strong> <span id="selected-report-category-text"
+                                                        class="text-primary">默认</span></p>
+                    <p>
+                        <strong>Excel 文件：</strong>
+                        <span id="uploaded-excel-file">{{ uploaded_excel_file|default_if_none:'<span class="text-muted">未上传</span>' }}</span>
+                        {% if uploaded_excel_file %}
+                            <button class="btn btn-danger btn-sm ms-2"
+                                    onclick="deleteFile('excel', '{{ uploaded_excel_file|safe }}')">删除
+                            </button>
+                        {% endif %}
+                    </p>
+                    <p>
+                        <strong>Word 文件：</strong>
+                        <span id="uploaded-word-file">{{ uploaded_word_file|default_if_none:'<span class="text-muted">未上传</span>' }}</span>
+                        {% if uploaded_word_file %}
+                            <button class="btn btn-danger btn-sm ms-2"
+                                    onclick="deleteFile('word', '{{ uploaded_word_file|safe }}')">删除
+                            </button>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="uploadWordModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">上传 Word 文件</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" enctype="multipart/form-data" id="upload-word-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="report_category" id="word_report_category" value="">
+                    <div class="mb-3">
+                        <label for="word_file" class="form-label">选择 Word 文件 (.docx)</label>
+                        <input type="file" class="form-control" name="word_file" id="word_file" accept=".docx" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">提交上传</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="uploadExcelModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">上传 Excel 文件</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" enctype="multipart/form-data" id="upload-excel-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="report_category" id="excel_report_category" value="">
+                    <div class="mb-3">
+                        <label for="excel_file" class="form-label">选择 Excel 文件 (.xlsx)</label>
+                        <input type="file" class="form-control" name="excel_file" id="excel_file" accept=".xlsx"
+                               required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">提交上传</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="correctUploadModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">更正上传</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" enctype="multipart/form-data" id="correct-upload-form">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="correct_report_category" class="form-label">报告类型</label>
+                        <select class="form-select" id="correct_report_category" name="report_category" required>
+                            {% for cat_value, cat_data in category_templates.items %}
+                                <option value="{{ cat_value }}">{{ cat_data.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="correct_file_type" class="form-label">文件类型</label>
+                        <select class="form-select" id="correct_file_type" name="file_type">
+                            <option value="excel">Excel 文件</option>
+                            <option value="word">Word 文件</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="correct_file" class="form-label">新文件</label>
+                        <input type="file" class="form-control" name="excel_file" id="correct_file" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">覆盖上传</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="overlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999;"></div>
+<div class="message-box" id="messageBox"
+     style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:white; padding:20px; border-radius:5px; z-index:10000; text-align:center;">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2" id="messageText">正在处理，请稍候...</p>
+</div>
+
+<div class="modal fade" id="customAlertModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="alertTitle">系统提示</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="alertContent">
+                内容
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="copyButton">复制内容</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">确定</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+<script>
+    // 1. 初始化页面：设置默认选中的文字
+    $(document).ready(function () {
+        const initialText = $('#report_category option:selected').text();
+        $('#selected-report-category-text').text(initialText);
+
+        // 如果使用的是 Bootstrap 5，手动初始化 Tab 监听
+        var triggerTabList = [].slice.call(document.querySelectorAll('#reportCategoryTab button'))
+        triggerTabList.forEach(function (triggerEl) {
+            var tabTrigger = new bootstrap.Tab(triggerEl)
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault()
+                tabTrigger.show()
+            })
+        })
+    });
+
+    // 2. 核心联动逻辑：当上方 Tab 切换时，自动改变下方下拉框的值
+    // 监听 Bootstrap tab 的 shown 事件
+    var tabEls = document.querySelectorAll('button[data-bs-toggle="tab"]');
+    tabEls.forEach(function (tabEl) {
+        tabEl.addEventListener('shown.bs.tab', function (event) {
+            // event.target 是当前激活的 tab 按钮
+            var activeTab = event.target;
+            var categoryValue = activeTab.getAttribute('data-cat-value'); // 获取分类值 (module/device)
+            var categoryName = activeTab.innerText;
+
+            // 同步更新下拉框
+            if (categoryValue) {
+                $('#report_category').val(categoryValue).change(); // .change() 触发可能的其他监听
+            }
+            // 更新文字显示
+            $('#selected-report-category-text').text(categoryName);
+        })
+    });
+
+    // 3. 辅助逻辑：下拉框改变时更新文字
+    $('#report_category').on('change', function () {
+        const selectedText = $(this).find('option:selected').text();
+        $('#selected-report-category-text').text(selectedText);
+    });
+
+    // 4. 打开模态框前传递分类值
+    $('#uploadExcelModal').on('show.bs.modal', function () {
+        $('#excel_report_category').val($('#report_category').val());
+    });
+    $('#uploadWordModal').on('show.bs.modal', function () {
+        $('#word_report_category').val($('#report_category').val());
+    });
+
+    // 5. 显示自定义 Alert
+    function showAlert(title, content) {
+        $('#alertTitle').text(title);
+        $('#alertContent').html(content.replace(/\n/g, '<br>')); // 支持换行
+        var myModal = new bootstrap.Modal(document.getElementById('customAlertModal'));
+        myModal.show();
+    }
+
+    // 6. 复制功能
+    // 6. 复制功能 (兼容本地 file:// 协议和 HTTP)
+$('#copyButton').click(function () {
+    var text = $('#alertContent').text();
+    var $btn = $(this);
+    var originalText = $btn.text();
+
+    // 定义成功的UI反馈函数
+    function handleSuccess() {
+        $btn.text('已复制!');
+        setTimeout(() => {
+            $btn.text(originalText);
+        }, 2000);
+    }
+
+    // === 尝试使用现代 API (优先) ===
+    // 只有在支持 clipboard 且处于安全上下文(HTTPS/localhost)时才使用
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () {
+            handleSuccess();
+        }).catch(function (err) {
+            // 如果现代API失败（比如用户拒绝权限），尝试降级方案
+            console.warn('Clipboard API failed, trying fallback...', err);
+            fallbackCopyText(text);
+        });
+    } else {
+        // === 降级方案：使用 execCommand (兼容本地 file://) ===
+        fallbackCopyText(text);
+    }
+
+    // 传统复制方法的实现函数
+    function fallbackCopyText(text) {
+        // 1. 创建一个临时的 textarea 元素
+        var $tempTextArea = $('<textarea>');
+        $('body').append($tempTextArea);
+
+        // 2. 赋值并选中
+        $tempTextArea.val(text).select();
+
+        // 3. 执行复制命令
+        try {
+            var successful = document.execCommand('copy');
+            if (successful) {
+                handleSuccess();
+            } else {
+                alert('复制失败，请手动复制');
+            }
+        } catch (err) {
+            console.error('Fallback copy failed', err);
+            alert('复制失败，请手动复制');
+        }
+
+        // 4. 移除临时元素
+        $tempTextArea.remove();
+    }
+});
+
+    // ==========================================
+    // 上传与生成的 AJAX 逻辑 (与你原有逻辑基本一致，适配了新的 showAlert)
+    // ==========================================
+
+    function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                func.apply(this, args);
+            }, wait);
+        };
+    }
+
+    function handleUpload(formId, modalId, successCallback) {
+        var formData = new FormData($(formId)[0]);
+        var $submitBtn = $(formId).find('button[type="submit"]');
+
+        $submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> 上传中...');
+
+        $.ajax({
+            url: "{% url 'upload_data' %}",
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (response) {
+                // 关闭模态框
+                var modalEl = document.getElementById(modalId);
+                var modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                showAlert('系统提示', '文件上传成功！' + (response.excel_error_msg || ''));
+
+                // 执行回调更新UI
+                successCallback(response);
+            },
+            error: function () {
+                var modalEl = document.getElementById(modalId);
+                var modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+                showAlert('错误', '文件上传失败，请注意报告类型或者联系管理员。');
+            },
+            complete: function () {
+                $submitBtn.prop('disabled', false).text('提交上传');
+            }
+        });
+    }
+
+    // 绑定上传事件
+    $('#upload-excel-form').on('submit', function (e) {
+        e.preventDefault();
+        handleUpload('#upload-excel-form', 'uploadExcelModal', function (res) {
+            $('#uploaded-excel-file').html(res.uploaded_excel_file + ' <button class="btn btn-danger btn-sm ms-2" onclick="location.reload()">刷新</button>'); // 简单处理，刷新页面可重置删除按钮逻辑
+            $('#upload-word-btn').prop('disabled', false);
+        });
+    });
+
+    $('#upload-word-form').on('submit', function (e) {
+        e.preventDefault();
+        handleUpload('#upload-word-form', 'uploadWordModal', function (res) {
+            $('#uploaded-word-file').html(res.uploaded_word_file + ' <button class="btn btn-danger btn-sm ms-2" onclick="location.reload()">刷新</button>');
+        });
+    });
+
+    // 更正上传
+    $('#correct-upload-form').on('submit', function (e) {
+        e.preventDefault();
+        var formData = new FormData(this);
+        $.ajax({
+            url: "{% url 'upload_correct_data' %}",
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (response) {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('correctUploadModal'));
+                modal.hide();
+                if (response.error) {
+                    showAlert('错误', response.error);
+                } else {
+                    showAlert('提示', '更正上传成功！页面将刷新');
+                    setTimeout(() => location.reload(), 1500);
+                }
+            }
+        });
+    });
+
+    // 生成报告
+    $('#generate-report-btn').click(function () {
+        const reportCategory = $('#report_category').val();
+        $('#overlay, #messageBox').show();
+        $(this).prop('disabled', true);
+
+        $.ajax({
+            url: "{% url 'generate_report' %}",
+            type: 'POST',
+            data: {
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+                report_category: reportCategory
+            },
+            success: function (response) {
+                if (response.status === 'queued') {
+                    pollReportStatus(response.task_id);
+                } else {
+                    $('#overlay, #messageBox').hide();
+                    showAlert('提示', '未知响应');
+                }
+            },
+            error: function (xhr) {
+                $('#overlay, #messageBox').hide();
+                $('#generate-report-btn').prop('disabled', false);
+                showAlert('错误', '请求失败: ' + xhr.status);
+            }
+        });
+    });
+
+    function pollReportStatus(taskId) {
+        // ... 你的轮询逻辑保持不变 ...
+        // 记得在成功或失败后 hide overlay
+        const checkInterval = setInterval(function () {
+            $.ajax({
+                url: "{% url 'check_report_status' %}?task_id=" + taskId,
+                type: 'GET',
+                success: function (response) {
+                    if (response.status === 'completed') {
+                        clearInterval(checkInterval);
+                        $('#overlay, #messageBox').hide();
+                        $('#generate-report-btn').prop('disabled', false);
+
+                        if (response.file_url) {
+                            showAlert('生成成功', '报告生成完毕！\n' + (response.issues ? response.issues.join('\n') : ''));
+                            window.location.href = response.file_url;
+                            if (response.report_log_url) {
+                                setTimeout(() => window.location.href = response.report_log_url, 1000);
+                            }
+                        } else {
+                            showAlert('失败', '生成失败，未返回文件路径');
+                        }
+                    } else if (response.status === 'failed') {
+                        clearInterval(checkInterval);
+                        $('#overlay, #messageBox').hide();
+                        $('#generate-report-btn').prop('disabled', false);
+                        showAlert('生成失败', response.message || '未知错误');
+                    }
+                }
+            });
+        }, 2000);
+    }
+
+    // 删除文件逻辑
+    window.deleteFile = function (fileType, fileName) {
+        if (!confirm('确定要删除吗？')) return;
+        $.ajax({
+            url: "{% url 'delete_file' %}",
+            type: 'POST',
+            data: {
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+                fileType: fileType,
+                fileName: fileName,
+                report_category: $('#report_category').val()
+            },
+            success: function () {
+                showAlert('提示', '删除成功');
+                setTimeout(() => location.reload(), 1000);
+            },
+            error: function () {
+                showAlert('错误', '删除失败');
+            }
+        });
+    };
+</script>
+</body>
+</html>
